@@ -6,6 +6,7 @@ We build **[Telarch](https://telarch.ai)**: three small open-source libraries th
 
 ## What's new
 
+- **Benchmarks re-measured at the current releases** (telarch-benchmarks v0.1.0-alpha.13, 3 Dec 2026). Every microbenchmark was run again on Harpe 0.1.0-alpha.15, Kibisis 0.1.0-alpha.19 and Argus 0.1.0-alpha.11. Harpe's median call on the larger prompt got slower, beyond run-to-run noise, and the cause is not yet bisected; each figure that moved says so beside it. The multi-process lease test now counts overlapping holds; the earlier test script reported a fixed zero there.
 - **The inspector shows your own data** (telarch-openai-plugin v0.3.0, 17 Nov 2026). The inspector tool now takes context items, memory records and sealed audit events and shows them, each run through the tool that owns that data. A refused call names the argument at fault and carries a code that does not change. ChatGPT picks up the new inputs when OpenAI next scans the server; until then its inspector shows demonstration data.
 - **Telarch is in the ChatGPT plugin directory** (telarch-openai-plugin v0.2.2, 16 Nov 2026). OpenAI approved the Telarch plugin for the directory that ChatGPT and Codex share. It adds seven tools served from telarch.ai/mcp: fit context into a token budget, decide which memories are current, check a writer's lease, and seal or verify an audit chain.
 - **Autopoiesis is open source** (autopoiesis v0.1.0, 4 Nov 2026). Early research code for software that repairs its own recurring failures. Version 0.1.0 has the telemetry grouping, Git worktree sandboxes and test gate; the step that writes fixes is not built yet.
@@ -43,11 +44,11 @@ pip install "git+https://github.com/Perseus-Computing-LLC/autopoiesis"
 
 ## Measured, with raw data
 
-Medians of 5 runs of [telarch-benchmarks](https://github.com/Perseus-Computing-LLC/telarch-benchmarks) at release tag v0.1.0-alpha.12, with synthetic data on one EC2 m8azn.metal-12xl bare-metal server. Every run, its range and the command that reproduces it are on [telarch.ai/evidence](https://telarch.ai/evidence).
+Medians of 5 runs of [telarch-benchmarks](https://github.com/Perseus-Computing-LLC/telarch-benchmarks) at release tag v0.1.0-alpha.13, with synthetic data on one EC2 m8azn.metal-12xl bare-metal server. Every run, its range and the command that reproduces it are on [telarch.ai/evidence](https://telarch.ai/evidence).
 
 - **78.3%** fewer tokens sent to the model over 100,000 simulated agent turns, with 0 turns over the 1,200-token budget (Harpe).
 - **0** times two holders had the same lease, in 64,000 contended attempts from 16 and 32 threads (Kibisis).
-- **196.9 ms** to find one edited event among 1,000,000 (Argus).
+- **195.4 ms** to find one edited event among 1,000,000 (Argus).
 
 ### Standard long-term memory evaluations
 
@@ -66,7 +67,7 @@ A smaller comparison against BM25 retrieval and our own emulation of a flat-fact
 
 ## Plainly
 
-- The libraries are alpha (latest releases Harpe 0.1.0-alpha.15 · Kibisis 0.1.0-alpha.19 · Argus 0.1.0-alpha.11), and interfaces will change. The figures above were measured at Harpe 0.1.0-alpha.12 · Kibisis 0.1.0-alpha.16 · Argus 0.1.0-alpha.8.
+- The libraries are alpha (latest releases Harpe 0.1.0-alpha.15 · Kibisis 0.1.0-alpha.19 · Argus 0.1.0-alpha.11), and interfaces will change. The microbenchmark figures under "Measured, with raw data" were measured at Harpe 0.1.0-alpha.15 · Kibisis 0.1.0-alpha.19 · Argus 0.1.0-alpha.11; the evaluation table names the releases it ran.
 - No independent security review or certification of the libraries has been completed.
 - Encryption at rest is in the Python Kibisis package. The Rust crate keeps memory in RAM and does not encrypt it.
 - Leases coordinate one machine. They are not a network lock service.
