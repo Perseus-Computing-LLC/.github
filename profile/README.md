@@ -51,24 +51,22 @@ Medians of 5 runs of [telarch-benchmarks](https://github.com/Perseus-Computing-L
 
 ### Standard long-term memory evaluations
 
-6,111 questions on four public benchmarks, reader `gpt-4o-mini` with the official upstream judges. Full-context baselines use exact `o200k` token counting:
+Current release (kibisis 0.1.0a19, harpe 0.1.0a15, argus-ledger 0.1.0a11, shipped defaults), measured 2 December 2026. Telarch packs up to 8,000 tokens per question; full context sends the whole history, up to the reader's window; BM25 RAG is plain BM25 retrieval into the same budget. Judges: `gpt-4o-2024-08-06` for LongMemEval-S, `gpt-4o-mini` with the mem0 J prompt for LoCoMo (the same model family as the reader). Brackets are paired-bootstrap intervals at the 95 percent level.
 
-| Benchmark | Questions | Encrypted vault (as shipped) | Plaintext index | Full context (`o200k`) | Shipped vs. full |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **LongMemEval-S** | 500 | **72.4%** | **72.4%** | 52.0% | **+20.4 pts** `[+15.6, +25.0]` |
-| **LoCoMo (J)** | 1,540 | **70.8%** *(74.2% fit / 75.3% dates)* | 70.8% | **75.5%** | −4.7 pts *(−1.3 fit tie)* `[-3.0, +0.0]` |
-| **BEAM 100K** | 400 | **33.9%** | 34.4% | 31.0% | **+2.9 pts** `[-1.1, +6.7]` |
-| **BEAM 500K** | 700 | **36.5%** | 36.3% | 29.5% | **+7.1 pts** `[+4.0, +10.3]` |
-| **BEAM 1M** | 700 | **33.8%** | **33.8%** | 25.2% | **+8.6 pts** `[+6.0, +11.3]` |
-| **BEAM 10M** | 200 | **26.7%** | **26.7%** | 15.9% | **+10.9 pts** `[+4.9, +16.6]` |
-| **MemoryAgentBench** | 2,071 | **45.6%** | **45.6%** | 40.7% | **+4.9 pts** `[+2.4, +7.3]` |
-| **Total / macro average** | **6,111** | **45.7%** *(46.1% fit)* | **45.7%** | 38.5% | **+7.2 pts overall** |
+| Benchmark | Reader | Questions | Telarch | Full context | BM25 RAG | Telarch vs. full context | Telarch vs. BM25 RAG |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **LongMemEval-S** | gpt-4o-mini | 500 | **72.40%** | 54.20% | 71.40% | **+18.20 pts** `[+13.80, +22.60]` | +1.00 pts `[-1.40, +3.60]`, tie |
+| **LoCoMo (J)** | gpt-4o-mini | 1,540 | 71.49% | **75.06%** | 69.35% | **-3.57 pts** `[-5.42, -1.76]`, loss | +2.14 pts `[+0.90, +3.23]` |
+| **LongMemEval-S**, offline | Qwen3-8B | 500 | **70.80%** | 27.20% (32K cap) | not run | **+43.60 pts** `[+38.60, +48.60]` | – |
+| **LoCoMo (J)**, offline | Qwen3-8B | 1,540 | 68.90% | 67.73% (32K cap) | not run | +1.17 pts `[-1.47, +4.01]`, tie | – |
+
+Telarch beats full context on LongMemEval-S but ties plain BM25 retrieval there. LoCoMo histories fit the reader whole, and full context wins; most of the loss is on multi-hop questions. The offline rows ran Qwen3-8B on one NVIDIA A10 with no outbound network (`unshare -n`); its 32K window cuts the full-context histories. LoCoMo is CC BY-NC 4.0. BEAM and MemoryAgentBench were last measured in October 2026 on kibisis 0.1.0a7 and have not been re-run; that table, fault-injection results and a 2-vCPU ARM footprint are on [telarch.ai/evidence](https://telarch.ai/evidence#evaluations).
 
 A smaller comparison against BM25 retrieval and our own emulation of a flat-fact store (LongMemEval-S, 30 questions) is on [telarch.ai/evidence](https://telarch.ai/evidence#comparisons), with its limits.
 
 ## Plainly
 
-- The libraries are alpha (latest releases Harpe 0.1.0-alpha.12 · Kibisis 0.1.0-alpha.16 · Argus 0.1.0-alpha.8), and interfaces will change. The figures above were measured at Harpe 0.1.0-alpha.12 · Kibisis 0.1.0-alpha.16 · Argus 0.1.0-alpha.8.
+- The libraries are alpha (latest releases Harpe 0.1.0-alpha.15 · Kibisis 0.1.0-alpha.19 · Argus 0.1.0-alpha.11), and interfaces will change. The figures above were measured at Harpe 0.1.0-alpha.12 · Kibisis 0.1.0-alpha.16 · Argus 0.1.0-alpha.8.
 - No independent security review or certification of the libraries has been completed.
 - Encryption at rest is in the Python Kibisis package. The Rust crate keeps memory in RAM and does not encrypt it.
 - Leases coordinate one machine. They are not a network lock service.
